@@ -14,19 +14,26 @@ class SSRollerShutter extends Sensor
 
     public function getWidget(\App\Widget $widget)
     {
-        $config = $this->config;
-        if(!$config)//Create first time
-        {
-            $config = RollerShutterConfig::create([
-                'roller_shutter_state_id' => 3,
-                'sensor_id' => $this->id,
-            ]);
-        }
+        $config = $this->ensureConfig();
         return view('ssrollershutter::widget')->with([
             'widget' => $widget,
             'sensor' => $this,
             'config' => $config,
         ]);
+    }
+
+    public function ensureConfig(): RollerShutterConfig
+    {
+        if ($this->config) {
+            return $this->config;
+        }
+        $this->onEnable();
+        $config = RollerShutterConfig::create([
+            'roller_shutter_state_id' => RollerShutterState::where('message_type', 31)->value('id'),
+            'sensor_id' => $this->id,
+        ]);
+        $this->setRelation('config', $config);
+        return $config;
     }
 
     public function config()
@@ -106,11 +113,14 @@ class SSRollerShutter extends Sensor
 
     public function onEnable()
     {
-        Artisan::call('db:seed', ['--class' => 'Tchoblond59\SSRollerShutter\Seeders\RollerShutterStateSeeder']);
+        Artisan::call('db:seed', ['--class' => 'Tchoblond59\SSRollerShutter\Seeders\RollerShutterStateSeeder', '--force' => true]);
     }
 
     public function getTitleAttribute()
     {
+        if (!$this->config) {
+            return 'Etat inconnu';
+        }
         if($this->config->percent == 0)
         {
             return 'Volet ouvert';

@@ -13,22 +13,14 @@ class RollerShutterStateSeeder extends Seeder
      */
     public function run()
     {
-        DB::table('roller_shutter_states')->insert([
-            'name' => 'Volet fermé',
-            'image' => 'https://cdn2.iconfinder.com/data/icons/window-blinds-shades-glyph/64/04_blinds-roller-garage-shutters-512.png',
-            'message_type' => 30,
-        ]);
-
-        DB::table('roller_shutter_states')->insert([
-            'name' => 'Volet ouvert',
-            'image' => 'https://cdn2.iconfinder.com/data/icons/window-blinds-shades-glyph/64/04_blinds-roller-garage-shutters-512.png',
-            'message_type' => 29,
-        ]);
-
-        DB::table('roller_shutter_states')->insert([
-            'name' => 'Etat inconnu',
-            'image' => 'https://cdn2.iconfinder.com/data/icons/window-blinds-shades-glyph/64/04_blinds-roller-garage-shutters-512.png',
-            'message_type' => 31,
-        ]);
+        foreach ([30 => 'Volet fermé', 29 => 'Volet ouvert', 31 => 'Etat inconnu'] as $type => $name) {
+            if (!DB::table('roller_shutter_states')->where('message_type', $type)->exists()) {
+                DB::table('roller_shutter_states')->insert([
+                    'name' => $name,
+                    'image' => 'https://cdn2.iconfinder.com/data/icons/window-blinds-shades-glyph/64/04_blinds-roller-garage-shutters-512.png',
+                    'message_type' => $type,
+                ]);
+            }
+        }
     }
 }
