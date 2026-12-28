@@ -25,7 +25,7 @@ final class SSRollerShutterPlugin implements ProvidesWidgets, ProvidesSettings, 
 
     public function widgets(): array
     {
-        return [new WidgetDefinition('shutter', 'Volet', 'shutter')];
+        return [new WidgetDefinition('shutter', 'Volet', 'shutter', stateKey: 'position')];
     }
 
     public function onEnable(): void

@@ -23,7 +23,7 @@ class SSRollerShutterController extends Controller
         abort_unless($devices->supports($sensor->device_type)
             && $devices->type($sensor->device_type) === \Tchoblond59\SSRollerShutter\SSRollerShutterPlugin::TYPE, 404);
 
-        return \Inertia\Inertia::render('DeviceSettings', $this->shutter($sensor) + [
+        return \Inertia\Inertia::render('tchoblond59/ssrollershutter::Settings', $this->shutter($sensor) + [
             'kind' => 'shutter',
             'widget' => $widget->only('id', 'sensor_id', 'name', 'dashboard_id'),
         ]);
