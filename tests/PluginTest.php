@@ -14,6 +14,31 @@ use Tchoblond59\SSRollerShutter\Seeders\RollerShutterStateSeeder;
 
 class PluginTest extends TestCase
 {
+    public function testNativeDashboardWaitsForPositionFeedback(): void
+    {
+        $sensor = $this->sensor(\Tchoblond59\SSRollerShutter\SSRollerShutterPlugin::TYPE);
+        $widget = $this->widget($sensor);
+        $url = "/dashboard/$widget->dashboard_id/widget/$widget->id/action";
+        $device = app(\App\Devices\DeviceRegistry::class)->resolve($sensor);
+        $this->expectPublications([
+            ['plugin-tests/42/1/1/0/29', '1'], ['plugin-tests/42/1/1/0/30', '1'],
+            ['plugin-tests/42/1/1/0/31', '1'], ['plugin-tests/42/1/1/0/3', '75'],
+        ]);
+        foreach (['open', 'close', 'stop'] as $action) {
+            $this->postJson($url, compact('action'))->assertOk()->assertJsonPath('status', 'sent');
+        }
+        $this->postJson($url, ['action' => 'position', 'value' => 75])->assertOk();
+        $this->assertNull($device->state()->state['position']);
+        $message = new MSMessage(0);
+        $message->set(42, 1, 'V_PERCENTAGE');
+        $message->setMessage('42');
+        (new SSRollerShutterListener())->handle(new MSMessageEvent($message));
+        $this->assertSame(42, $device->state()->state['position']);
+        app(\App\Plugins\PluginManager::class)->discover();
+        $this->postJson($url, ['action' => 'open'])->assertForbidden();
+        $this->postJson('/SSRollerShutter/open', ['sensor' => $sensor->id, 'widget' => $widget->id])->assertForbidden();
+    }
+
     public function testAnonymousControlsCannotReachHardware(): void
     {
         foreach (['open', 'close', 'stop'] as $action) {
