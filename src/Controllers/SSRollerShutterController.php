@@ -7,7 +7,6 @@ use App\Http\Controllers\Controller;
 use App\Message;
 use App\MSCommand;
 use App\Sensor;
-use App\SensorFactory;
 use App\Widget;
 use Illuminate\Http\Request;
 use Tchoblond59\SSRollerShutter\Models\SSRollerShutter;
@@ -21,8 +20,8 @@ class SSRollerShutterController extends Controller
         abort_unless(\App\Plugin::isEnabled(\Tchoblond59\SSRollerShutter\SSRollerShutterPlugin::ID), 403);
         $sensor = $widget->sensor;
         $devices = app(\App\Devices\DeviceRegistry::class);
-        abort_unless($devices->supports($sensor->classname)
-            && $devices->type($sensor->classname) === \Tchoblond59\SSRollerShutter\SSRollerShutterPlugin::TYPE, 404);
+        abort_unless($devices->supports($sensor->device_type)
+            && $devices->type($sensor->device_type) === \Tchoblond59\SSRollerShutter\SSRollerShutterPlugin::TYPE, 404);
 
         return \Inertia\Inertia::render('DeviceSettings', $this->shutter($sensor) + [
             'kind' => 'shutter',
@@ -47,7 +46,7 @@ class SSRollerShutterController extends Controller
             'sensor' => 'required|exists:sensors,id',
         ]);
         $sensor = Sensor::find($request->sensor);
-        $roller_shutter = SensorFactory::create($sensor->classname, $sensor->id);
+        $roller_shutter = SSRollerShutter::findOrFail($sensor->id);
         $roller_shutter->open();
         return json_encode('ok');
     }
@@ -59,7 +58,7 @@ class SSRollerShutterController extends Controller
             'sensor' => 'required|exists:sensors,id',
         ]);
         $sensor = Sensor::find($request->sensor);
-        $roller_shutter = SensorFactory::create($sensor->classname, $sensor->id);
+        $roller_shutter = SSRollerShutter::findOrFail($sensor->id);
         $roller_shutter->close();
         return json_encode('ok');
     }
@@ -71,7 +70,7 @@ class SSRollerShutterController extends Controller
             'sensor' => 'required|exists:sensors,id',
         ]);
         $sensor = Sensor::find($request->sensor);
-        $roller_shutter = SensorFactory::create($sensor->classname, $sensor->id);
+        $roller_shutter = SSRollerShutter::findOrFail($sensor->id);
         $roller_shutter->stop();
         return json_encode('ok');
     }
@@ -79,7 +78,7 @@ class SSRollerShutterController extends Controller
     public function calibrate($id)
     {
         $sensor = Sensor::find($id);
-        $roller_shutter = SensorFactory::create($sensor->classname, $sensor->id);
+        $roller_shutter = SSRollerShutter::findOrFail($sensor->id);
         $roller_shutter->calibrate();
         return redirect()->back();
     }
@@ -90,7 +89,7 @@ class SSRollerShutterController extends Controller
             'percent' => 'required|numeric|min:0|max:100',
         ]);
         $sensor = Sensor::find($id);
-        $roller_shutter = SensorFactory::create($sensor->classname, $sensor->id);
+        $roller_shutter = SSRollerShutter::findOrFail($sensor->id);
         $roller_shutter->setValue($request->percent);
         return json_encode('ok');
     }
@@ -98,7 +97,7 @@ class SSRollerShutterController extends Controller
     public function endStop($id)
     {
         $sensor = Sensor::find($id);
-        $roller_shutter = SensorFactory::create($sensor->classname, $sensor->id);
+        $roller_shutter = SSRollerShutter::findOrFail($sensor->id);
         $roller_shutter->endStop();
         return redirect()->back();
     }

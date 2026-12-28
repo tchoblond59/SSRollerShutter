@@ -3,7 +3,7 @@
 namespace Tchoblond59\SSRollerShutter;
 
 use App\Devices\DashboardAction;
-use App\Devices\LoadsDashboardReadings;
+use LaraHome\Contracts\Devices\BatchStateProvider;
 use App\Sensor;
 use Illuminate\Support\Collection;
 use LaraHome\Contracts\Actions\ProvidesActions;
@@ -15,7 +15,7 @@ use LaraHome\Contracts\Enums\ParameterType;
 use Tchoblond59\SSRollerShutter\Models\RollerShutterConfig;
 use Tchoblond59\SSRollerShutter\Models\SSRollerShutter;
 
-final readonly class Shutter implements HasState, ProvidesActions, LoadsDashboardReadings
+final readonly class Shutter implements HasState, ProvidesActions, BatchStateProvider
 {
     public function __construct(private Sensor $sensor, private ?Collection $readings = null) {}
 
@@ -24,7 +24,7 @@ final readonly class Shutter implements HasState, ProvidesActions, LoadsDashboar
         return (string) $this->sensor->id;
     }
 
-    public static function readings(Collection $sensorIds): Collection
+    public static function readings(array $sensorIds): iterable
     {
         return RollerShutterConfig::whereIn('sensor_id', $sensorIds)->get()->keyBy('sensor_id');
     }

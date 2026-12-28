@@ -39,7 +39,7 @@ class SSRollerShutterListener
         }
         $sensor = SSRollerShutter::where('node_address', '=', $event->message->getNodeId())
             ->where('sensor_address', $event->message->getChildId())
-            ->whereIn('classname', [\Tchoblond59\SSRollerShutter\SSRollerShutterPlugin::TYPE, SSRollerShutter::class, '\\'.SSRollerShutter::class])->first();
+            ->where('device_type', \Tchoblond59\SSRollerShutter\SSRollerShutterPlugin::TYPE)->first();
         if (! $sensor) {
             return;
         }

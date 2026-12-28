@@ -4,11 +4,11 @@ namespace Tchoblond59\SSRollerShutter;
 
 use LaraHome\Contracts\Data\PluginDefinition;
 use LaraHome\Contracts\Data\WidgetDefinition;
-use LaraHome\Contracts\Plugins\HasDeviceAliases;
+use LaraHome\Contracts\Plugins\ProvidesSettings;
+use LaraHome\Contracts\Plugins\ProvidesMessageHandlers;
 use LaraHome\Contracts\Widgets\ProvidesWidgets;
-use Tchoblond59\SSRollerShutter\Models\SSRollerShutter;
 
-final class SSRollerShutterPlugin implements ProvidesWidgets, HasDeviceAliases, \LaraHome\Contracts\Plugins\HasLifecycle
+final class SSRollerShutterPlugin implements ProvidesWidgets, ProvidesSettings, ProvidesMessageHandlers, \LaraHome\Contracts\Plugins\HasLifecycle
 {
     public const ID = 'tchoblond59/ssrollershutter';
     public const TYPE = self::ID.':shutter';
@@ -21,11 +21,6 @@ final class SSRollerShutterPlugin implements ProvidesWidgets, HasDeviceAliases, 
     public function devices(): array
     {
         return ['shutter' => Shutter::class];
-    }
-
-    public function deviceAliases(): array
-    {
-        return [SSRollerShutter::class => 'shutter'];
     }
 
     public function widgets(): array
@@ -41,5 +36,15 @@ final class SSRollerShutterPlugin implements ProvidesWidgets, HasDeviceAliases, 
     public function onDisable(): void
     {
         // Keep the last known position and state identifiers.
+    }
+
+    public function settingsRoutes(): array
+    {
+        return ['shutter' => 'settings.'.self::TYPE];
+    }
+
+    public function messageHandlers(): array
+    {
+        return [Listeners\SSRollerShutterListener::class];
     }
 }

@@ -48,7 +48,7 @@ class PluginTest extends TestCase
 
     public function testActuatorCommandsKeepTheirMySensorsTopics(): void
     {
-        $sensor = $this->sensor(SSRollerShutter::class);
+        $sensor = $this->sensor(\Tchoblond59\SSRollerShutter\SSRollerShutterPlugin::TYPE);
         $shutter = SSRollerShutter::findOrFail($sensor->id);
         $this->expectPublications([
             ['plugin-tests/42/1/1/0/29', '1'], ['plugin-tests/42/1/1/0/30', '1'],
@@ -72,7 +72,7 @@ class PluginTest extends TestCase
         $custom = new RollerShutterState();
         $custom->forceFill(['name' => 'Custom', 'image' => '', 'message_type' => 99]);
         $custom->save();
-        $sensor = $this->sensor(SSRollerShutter::class);
+        $sensor = $this->sensor(\Tchoblond59\SSRollerShutter\SSRollerShutterPlugin::TYPE);
         $shutter = SSRollerShutter::findOrFail($sensor->id);
         $config = $shutter->ensureConfig();
         $this->assertSame(31, (int) $config->state->message_type);
@@ -82,7 +82,7 @@ class PluginTest extends TestCase
 
     public function testUnconfiguredSensorHasUnknownTitle(): void
     {
-        $sensor = $this->sensor(SSRollerShutter::class);
+        $sensor = $this->sensor(\Tchoblond59\SSRollerShutter\SSRollerShutterPlugin::TYPE);
         $this->assertSame('Etat inconnu', SSRollerShutter::findOrFail($sensor->id)->title);
     }
 
@@ -92,7 +92,7 @@ class PluginTest extends TestCase
         $this->seed(RollerShutterStateSeeder::class);
         $sensors = [];
         foreach ([1, 2] as $address) {
-            $sensor = $this->sensor($address === 1 ? '\\'.SSRollerShutter::class : SSRollerShutter::class, $address);
+            $sensor = $this->sensor(\Tchoblond59\SSRollerShutter\SSRollerShutterPlugin::TYPE, $address);
             $sensors[] = $sensor;
             RollerShutterConfig::create(['sensor_id' => $sensor->id, 'roller_shutter_state_id' => RollerShutterState::where('message_type', 31)->value('id')]);
         }

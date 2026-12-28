@@ -6,7 +6,6 @@ use App\Message;
 use App\Mqtt\MqttSender;
 use App\Mqtt\MSMessage;
 use App\Sensor;
-use Illuminate\Support\Facades\Artisan;
 
 class SSRollerShutter extends Sensor
 {
@@ -17,7 +16,7 @@ class SSRollerShutter extends Sensor
         if ($this->config) {
             return $this->config;
         }
-        $this->onEnable();
+        (new \Tchoblond59\SSRollerShutter\Seeders\RollerShutterStateSeeder())->run();
         $config = RollerShutterConfig::create([
             'roller_shutter_state_id' => RollerShutterState::where('message_type', 31)->value('id'),
             'sensor_id' => $this->id,
@@ -31,15 +30,7 @@ class SSRollerShutter extends Sensor
         return $this->hasOne('\Tchoblond59\SSRollerShutter\Models\RollerShutterConfig', 'sensor_id');
     }
 
-    public function getWidgetList()
-    {
-        return [1 => 'Relay NONC'];
-    }
 
-    public function onDelete()
-    {
-
-    }
 
     public function open()
     {
@@ -91,10 +82,6 @@ class SSRollerShutter extends Sensor
         event($event);*/
     }
 
-    public function onEnable()
-    {
-        Artisan::call('db:seed', ['--class' => 'Tchoblond59\SSRollerShutter\Seeders\RollerShutterStateSeeder', '--force' => true]);
-    }
 
     public function getTitleAttribute()
     {
