@@ -104,4 +104,14 @@ class PluginTest extends TestCase
         $this->assertSame(75, (int) SSRollerShutter::findOrFail($sensors[1]->id)->config->percent);
         Event::assertDispatched(SSRollerShutterEvent::class);
     }
+
+    public function testFrameDescriptionRequiresASetMessage(): void
+    {
+        $plugin = new \Tchoblond59\SSRollerShutter\SSRollerShutterPlugin();
+        $frame = fn (int $command) => new \LaraHome\Contracts\Messages\MessageFrame(
+            1, 2, $command, 3, 0, '75', $plugin::TYPE
+        );
+        self::assertSame('Position du volet à 75 %', $plugin->describeMessage($frame(1))?->title);
+        self::assertNull($plugin->describeMessage($frame(2)));
+    }
 }
